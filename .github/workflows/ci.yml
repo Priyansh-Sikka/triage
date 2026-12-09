@@ -80,4 +80,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build backend image
-        run: docker build -t triage-backend:ci ./backend
+        # The image build downloads dependencies fresh; Maven Central answers
+        # 429 to shared CI addresses often enough that one attempt is not a
+        # reliable signal. The Dockerfile retries within Maven, and this retries
+        # the build itself.
+        run: |
+          for attempt in 1 2 3; do
+            if docker build -t triage-backend:ci ./backend; then
+              exit 0
+            fi
+            echo "Image build attempt $attempt failed; retrying in 30s"
+            sleep 30
+          done
+          exit 1
