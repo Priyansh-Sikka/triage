@@ -255,12 +255,9 @@ being reachable.
 
 `TriagePipelineIntegrationTest` runs the real pipeline against Postgres and
 Redis in Testcontainers, and skips itself when no Docker daemon is reachable.
-On Docker Engine 29 or newer the bundled client negotiates an API version the
-daemon has dropped, so pass the version explicitly:
-
-```bash
-mvn verify -Dapi.version=1.44
-```
+(The build pins the Docker API version, because Engine 25+ refuses the one the
+client negotiates by default; override with `-Ddocker.api.version=...` on an
+older daemon.)
 
 The golden-set evaluation is opt-in:
 
