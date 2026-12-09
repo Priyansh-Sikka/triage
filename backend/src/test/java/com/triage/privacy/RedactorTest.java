@@ -73,6 +73,41 @@ class RedactorTest {
     }
 
     @Test
+    @DisplayName("masks a phone number whole — no digit is left behind")
+    void leavesNoTrailingDigit() {
+        Redaction result = redactor.redact("call +44 7700 900123, then email us");
+
+        // The bug this guards: a pattern built from fixed-size digit groups
+        // matched "+44 7700 90012" and left a bare "3" in the text.
+        assertThat(result.text()).isEqualTo("call [PHONE_REDACTED], then email us");
+    }
+
+    @Test
+    @DisplayName("an API key is masked as one secret, not shredded by the numeric rules")
+    void secretMaskedBeforeNumericRules() {
+        Redaction result = redactor.redact("our key is sk-ant-abcdefgh12345678 if that helps");
+
+        assertThat(result.text()).isEqualTo("our key is [SECRET_REDACTED] if that helps");
+    }
+
+    @Test
+    @DisplayName("an IP address is labelled an IP, not a phone number")
+    void ipBeforePhone() {
+        Redaction result = redactor.redact("requests from 192.168.10.244 are failing");
+
+        assertThat(result.text()).contains("[IP_REDACTED]");
+        assertThat(result.text()).doesNotContain("192.168");
+    }
+
+    @Test
+    @DisplayName("a date is left readable — it is a fact the model needs")
+    void keepsDates() {
+        Redaction result = redactor.redact("This has been failing since 2026-01-03 every morning");
+
+        assertThat(result.text()).contains("2026-01-03");
+    }
+
+    @Test
     @DisplayName("handles null and blank input without blowing up")
     void handlesEmpty() {
         assertThat(redactor.redact(null).text()).isEmpty();

@@ -77,7 +77,7 @@ triage:
 
   incident:
     window: ${INCIDENT_WINDOW:PT10M}            # how far back to look for related reports
-    similarity-threshold: ${INCIDENT_SIMILARITY:0.42}
+    similarity-threshold: ${INCIDENT_SIMILARITY:0.30}
     min-cluster-size: ${INCIDENT_MIN_CLUSTER:3} # reports needed before it is an incident
 
   sla:

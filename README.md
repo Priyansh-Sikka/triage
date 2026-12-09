@@ -284,7 +284,7 @@ the Twilio WhatsApp sandbox for a live demo from your own phone.
 | `TRIAGE_MODEL` | `claude-haiku-4-5` | classification against a fixed rubric; a bigger model is not the bottleneck |
 | `URGENCY_THRESHOLD` | `8` | priority at or above which a standalone ticket alerts |
 | `INCIDENT_WINDOW` | `PT10M` | how far back to look for related reports |
-| `INCIDENT_SIMILARITY` | `0.42` | overlap needed to call two messages the same issue |
+| `INCIDENT_SIMILARITY` | `0.30` | overlap needed to call two messages the same issue |
 | `INCIDENT_MIN_CLUSTER` | `3` | reports needed before it counts as an incident |
 | `RATE_LIMIT` | `120` | ingestion requests per tenant per minute |
 | `DB_URL` / `DB_USER` / `DB_PASSWORD` | local Postgres | database |
@@ -306,9 +306,17 @@ Stated plainly, because they are the first things a reviewer will look for:
   not enforced; real isolation needs Spring Security and a tenant filter.
 - **The rate limiter is a fixed window**, so twice the limit can land across a
   minute boundary. A sliding window or token bucket fixes it.
-- **Incident similarity is lexical.** It will miss two reports of one outage
-  that share no vocabulary. The `TextSimilarity` port exists so embeddings can
-  be dropped in.
+- **Incident similarity is lexical, and its recall is measured, not assumed.**
+  On the built-in outage scenario it groups 5 of the 6 payment reports and
+  pulls in none of the 6 unrelated messages that arrive in the same window.
+  The one it misses — *"We can't take any payments since about 2pm. Customers
+  are calling us. Is there an outage?"* — scores 0.26 against the group, while
+  the loudest unrelated message scores 0.067. The threshold sits at 0.30 with
+  that headroom deliberately: dropping it to 0.20 would catch the sixth report
+  and would also be tuning to a twelve-message fixture. The honest fix is
+  sentence embeddings, which is what the `TextSimilarity` port is for —
+  `IncidentSeparationTest` records the score distribution so a change to
+  scoring cannot narrow the gap unnoticed.
 - **Speech-to-text runs upstream.** The voice adapter takes a transcript; it
   does not transcribe audio itself.
 - **No retry on a failed model call.** The ticket is parked for review rather

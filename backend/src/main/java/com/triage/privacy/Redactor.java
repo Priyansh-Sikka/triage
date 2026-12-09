@@ -23,27 +23,40 @@ public class Redactor {
 
     private record Rule(String label, Pattern pattern) {}
 
+    /**
+     * Order matters, and it is not arbitrary.
+     *
+     * <p>E-mail addresses go first, or the digits inside one get eaten and the
+     * address stops matching. Secrets go before the numeric rules, or an API
+     * key is shredded into fragments by the card and phone patterns instead of
+     * being masked as one thing. IP addresses go before phone numbers, because
+     * an IP is a run of digits and dots and would otherwise be labelled a
+     * phone number. Phone numbers go last: theirs is the loosest pattern, so
+     * it should only see what nothing else claimed.
+     */
     private static final List<Rule> RULES = List.of(
             new Rule("EMAIL", Pattern.compile(
                     "[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}")),
+            // Tokens and keys pasted into a support message
+            new Rule("SECRET", Pattern.compile(
+                    "\\b(?:sk|pk|ghp|gho|xox[baprs])[-_][A-Za-z0-9\\-_]{12,}\\b")),
+            new Rule("IP", Pattern.compile(
+                    "\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b")),
             // 13-19 digit card-like runs, optionally grouped by spaces or dashes
             new Rule("CARD", Pattern.compile(
                     "\\b(?:\\d[ \\-]?){13,19}\\b")),
             // Aadhaar: 12 digits, usually in groups of four
             new Rule("AADHAAR", Pattern.compile(
                     "\\b\\d{4}[ \\-]?\\d{4}[ \\-]?\\d{4}\\b")),
-            // Matches a run of digit groups, international prefix and bracketed
-            // area code included; whether it is really a phone number is decided
-            // afterwards by counting digits, which is far more reliable than
-            // trying to express "7 to 15 digits in any grouping" as one regex.
+            // A whole run of digits and separators. Deliberately greedy to the
+            // final digit: a pattern built from fixed-size groups leaves the
+            // odd digit behind, and "[PHONE_REDACTED]3" is still a leak.
+            // Whether the run is really a phone number is then decided by
+            // counting digits, which is far more reliable than trying to
+            // express "7 to 15 digits in any grouping" as one regex.
             new Rule("PHONE", Pattern.compile(
                     "(?:\\+\\d{1,3}[ \\-.]?)?(?:\\(\\d{1,4}\\)[ \\-.]?)?"
-                            + "\\d{2,5}(?:[ \\-.]?\\d{2,5}){1,4}")),
-            new Rule("IP", Pattern.compile(
-                    "\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b")),
-            // Bearer tokens / API keys pasted into a support message
-            new Rule("SECRET", Pattern.compile(
-                    "\\b(?:sk|pk|ghp|xox[baprs])[-_][A-Za-z0-9\\-_]{12,}\\b")));
+                            + "\\d[\\d \\-.]{5,}\\d")));
 
     /** @return the text with every recognised identifier replaced by a tag. */
     public Redaction redact(String input) {

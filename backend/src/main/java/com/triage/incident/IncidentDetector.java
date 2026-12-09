@@ -23,11 +23,12 @@ import org.springframework.transaction.annotation.Transactional;
  * ordinary bug report on its own. Forty of them inside ten minutes is an
  * outage, and it is the single most valuable signal in a support queue.
  *
- * <p>The rule: a ticket joins an open incident when its terms overlap the
- * incident's fingerprint beyond a threshold. If it matches no incident, the
- * detector looks back over the window for similar ungrouped tickets, and once
- * enough of them exist it opens an incident and pulls them all in. On-call is
- * paged exactly once, when the incident opens.
+ * <p>An incident is identified by a fingerprint: the combined vocabulary of
+ * every message in it. A new message joins when it resembles that fingerprint.
+ * Crucially, the fingerprint grows as the incident grows, and every time it
+ * grows the loose messages from the same window are reconsidered — the
+ * earliest reports of an outage are usually the most differently worded, and a
+ * single pass leaves them stranded outside the incident they started.
  */
 @Service
 public class IncidentDetector {
@@ -36,6 +37,13 @@ public class IncidentDetector {
 
     /** Never scan more than this many recent tickets when looking for a cluster. */
     private static final int SCAN_LIMIT = 200;
+
+    /**
+     * How many times a fingerprint may widen and re-scan. Bounded because
+     * matching is transitive: left to run freely, a chain of loosely-related
+     * messages could walk from one topic to an unrelated one.
+     */
+    private static final int MAX_EXPANSION_ROUNDS = 4;
 
     private final TicketRepository ticketRepository;
     private final IncidentRepository incidentRepository;
@@ -75,35 +83,48 @@ public class IncidentDetector {
         // 1. Does it belong to an incident that is already open?
         for (Incident open : incidentRepository.findActiveSince(ticket.getTenantId(), since)) {
             double score = similarity.similarity(tokens, similarity.tokenize(open.getSignature()));
-            if (score >= threshold) {
-                open.absorb(orZero(ticket.getPriority()), now);
-                open.setSignature(mergeSignature(open.getSignature(), tokens));
-                incidentRepository.save(open);
-                ticket.setIncident(open);
-                log.debug("Ticket {} joined incident {} (similarity {})", ticket.getId(), open.getId(), score);
-                return IncidentMatch.joined(open);
+            if (score < threshold) {
+                continue;
             }
+
+            String signature = mergeSignature(open.getSignature(), tokens);
+            open.absorb(orZero(ticket.getPriority()), now);
+            ticket.setIncident(open);
+
+            // The incident now knows more words than it did a moment ago, so
+            // messages it could not recognise before get another hearing.
+            List<Ticket> late = expand(ticket, signature, since);
+            for (Ticket absorbed : late) {
+                absorbed.setIncident(open);
+                open.absorb(orZero(absorbed.getPriority()), now);
+                signature = mergeSignature(signature, similarity.tokenize(absorbed.getContent()));
+            }
+            open.setSignature(signature);
+            incidentRepository.save(open);
+            ticketRepository.saveAll(late);
+
+            log.debug("Ticket {} joined incident {} (similarity {}), pulling in {} more",
+                    ticket.getId(), open.getId(), score, late.size());
+            return new IncidentMatch(open, false, false, late);
         }
 
         // 2. Otherwise: are there enough similar loose tickets to call it one?
-        List<Ticket> siblings = new ArrayList<>();
-        List<Ticket> candidates = ticketRepository.findUngroupedSince(
-                ticket.getTenantId(), since, PageRequest.of(0, SCAN_LIMIT));
-        for (Ticket candidate : candidates) {
-            if (candidate.getId().equals(ticket.getId())) {
-                continue;
-            }
-            if (similarity.similarity(tokens, similarity.tokenize(candidate.getContent())) >= threshold) {
-                siblings.add(candidate);
-            }
-        }
-
+        List<Ticket> siblings = similarTo(tokens, ticket, since);
         if (siblings.size() + 1 < minCluster) {
             return IncidentMatch.none();
         }
 
+        String signature = String.join(" ", tokens);
+        for (Ticket sibling : siblings) {
+            signature = mergeSignature(signature, similarity.tokenize(sibling.getContent()));
+        }
+        for (Ticket extra : expand(ticket, signature, since, siblings)) {
+            siblings.add(extra);
+            signature = mergeSignature(signature, similarity.tokenize(extra.getContent()));
+        }
+
         Incident incident = Incident.open(
-                ticket.getTenantId(), titleFor(ticket), category, String.join(" ", tokens));
+                ticket.getTenantId(), titleFor(ticket), category, signature);
         incident.absorb(orZero(ticket.getPriority()), now);
         for (Ticket sibling : siblings) {
             incident.absorb(orZero(sibling.getPriority()), now);
@@ -119,6 +140,61 @@ public class IncidentDetector {
         log.info("Opened incident {} for tenant {} with {} tickets",
                 incident.getId(), incident.getTenantId(), incident.getTicketCount());
         return new IncidentMatch(incident, true, true, List.copyOf(siblings));
+    }
+
+    /** Ungrouped tickets in the window that resemble the given tokens. */
+    private List<Ticket> similarTo(List<String> tokens, Ticket self, Instant since) {
+        List<Ticket> matches = new ArrayList<>();
+        for (Ticket candidate : ticketRepository.findUngroupedSince(
+                self.getTenantId(), since, PageRequest.of(0, SCAN_LIMIT))) {
+            if (candidate.getId().equals(self.getId())) {
+                continue;
+            }
+            if (similarity.similarity(tokens, similarity.tokenize(candidate.getContent()))
+                    >= threshold) {
+                matches.add(candidate);
+            }
+        }
+        return matches;
+    }
+
+    private List<Ticket> expand(Ticket self, String signature, Instant since) {
+        return expand(self, signature, since, List.of());
+    }
+
+    /**
+     * Repeatedly match loose tickets against the fingerprint, folding each new
+     * match's vocabulary back in, until a round adds nothing.
+     */
+    private List<Ticket> expand(
+            Ticket self, String signature, Instant since, List<Ticket> alreadyTaken) {
+        List<Ticket> found = new ArrayList<>();
+        String current = signature;
+
+        for (int round = 0; round < MAX_EXPANSION_ROUNDS; round++) {
+            List<String> signatureTokens = similarity.tokenize(current);
+            List<Ticket> added = new ArrayList<>();
+
+            for (Ticket candidate : similarTo(signatureTokens, self, since)) {
+                if (contains(alreadyTaken, candidate) || contains(found, candidate)) {
+                    continue;
+                }
+                added.add(candidate);
+            }
+            if (added.isEmpty()) {
+                return found;
+            }
+            for (Ticket ticket : added) {
+                current = mergeSignature(current, similarity.tokenize(ticket.getContent()));
+            }
+            found.addAll(added);
+        }
+        return found;
+    }
+
+    /** Identity by id: JPA entities do not override equals. */
+    private static boolean contains(List<Ticket> tickets, Ticket ticket) {
+        return tickets.stream().anyMatch(t -> t.getId().equals(ticket.getId()));
     }
 
     /** Close incidents that have gone quiet for a full window. */
@@ -138,7 +214,7 @@ public class IncidentDetector {
      */
     private static String mergeSignature(String existing, List<String> tokens) {
         String merged = existing + " " + String.join(" ", tokens);
-        return merged.length() > 2000 ? merged.substring(0, 2000) : merged;
+        return merged.length() > 4000 ? merged.substring(0, 4000) : merged;
     }
 
     private static String titleFor(Ticket ticket) {
