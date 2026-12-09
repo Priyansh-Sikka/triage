@@ -3,20 +3,18 @@ import { cn } from "@/lib/utils";
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-xl border border-border bg-surface", className)}>
-      {children}
-    </div>
+    <div className={cn("rounded-xl border border-border bg-panel", className)}>{children}</div>
   );
 }
 
-export function CardHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
+export function CardHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
       <div>
-        <h3 className="text-sm font-medium text-white">{title}</h3>
+        <h2 className="text-sm font-medium text-white">{title}</h2>
         {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
       </div>
-      {right}
+      {action}
     </div>
   );
 }

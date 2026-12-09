@@ -7,6 +7,7 @@ const tones: Record<string, string> = {
   amber: "bg-amber-500/10 text-amber-400 border-amber-500/20",
   red: "bg-red-500/10 text-red-400 border-red-500/20",
   indigo: "bg-indigo-500/10 text-indigo-300 border-indigo-500/20",
+  sky: "bg-sky-500/10 text-sky-300 border-sky-500/20",
 };
 
 export function Badge({
@@ -31,10 +32,44 @@ export function Badge({
   );
 }
 
-/** Maps a 1–10 urgency score to a colour tone. */
-export function urgencyTone(score: number | null): string {
-  if (score == null) return "neutral";
-  if (score >= 8) return "red";
-  if (score >= 5) return "amber";
-  return "green";
+/** P1 is red through to P4 neutral — the queue should be readable at a glance. */
+export function priorityTone(label: string | null): string {
+  switch (label) {
+    case "P1":
+      return "red";
+    case "P2":
+      return "amber";
+    case "P3":
+      return "indigo";
+    default:
+      return "neutral";
+  }
+}
+
+export function slaTone(state: string): string {
+  switch (state) {
+    case "BREACHED":
+      return "red";
+    case "WARNED":
+      return "amber";
+    case "MET":
+      return "green";
+    default:
+      return "neutral";
+  }
+}
+
+export function statusTone(status: string): string {
+  switch (status) {
+    case "FAILED":
+      return "red";
+    case "ACTIONED":
+      return "amber";
+    case "RESOLVED":
+      return "green";
+    case "ANALYZED":
+      return "indigo";
+    default:
+      return "neutral";
+  }
 }

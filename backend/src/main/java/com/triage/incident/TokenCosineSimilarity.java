@@ -64,7 +64,11 @@ public class TokenCosineSimilarity implements TextSimilarity {
         if (dot == 0) {
             return 0.0;
         }
-        return dot / (norm(a) * norm(b));
+        // Rounded to nine places: accumulated floating-point error makes two
+        // identical messages score 0.9999999999999998, which is noise in a
+        // threshold comparison and confusing in a test.
+        double cosine = dot / (norm(a) * norm(b));
+        return Math.min(1.0, Math.round(cosine * 1e9) / 1e9);
     }
 
     private static Map<String, Integer> counts(List<String> tokens) {

@@ -20,6 +20,9 @@
     <properties>
         <java.version>17</java.version>
         <spring-ai.version>1.0.1</spring-ai.version>
+        <!-- Newer than Boot 3.4 manages: Docker 29 rejects the API version the
+             older docker-java client negotiates. -->
+        <testcontainers.version>1.21.3</testcontainers.version>
     </properties>
 
     <dependencyManagement>

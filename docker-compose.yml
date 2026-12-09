@@ -1,5 +1,8 @@
-# Local dependencies for the Triage backend.
+# Everything the backend needs, locally.
 #   docker compose up -d
+#
+# Mailhog catches every outgoing alert so the SLA escalations can be watched
+# without sending real e-mail: http://localhost:8025
 services:
   postgres:
     image: postgres:16-alpine
@@ -11,11 +14,21 @@ services:
       - "5432:5432"
     volumes:
       - triage-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U triage"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   redis:
     image: redis:7-alpine
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   mailhog:
     image: mailhog/mailhog:latest

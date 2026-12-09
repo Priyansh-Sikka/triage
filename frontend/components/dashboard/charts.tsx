@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import type { Metrics } from "@/lib/types";
+import { CHANNEL_LABEL, titleCase } from "@/lib/utils";
 
 const tooltipStyle = {
   background: "#121419",
@@ -24,13 +25,13 @@ const tooltipStyle = {
 
 export function CategoryChart({ metrics }: { metrics: Metrics }) {
   const data = metrics.categories.map((c) => ({
-    category: c.category.replace(/_/g, " ").toLowerCase(),
+    category: titleCase(c.category),
     count: c.count,
   }));
 
   return (
     <Card>
-      <CardHeader title="Category breakdown" subtitle="AI-classified items" />
+      <CardHeader title="Category breakdown" subtitle="As classified by the model" />
       <CardBody>
         <ResponsiveContainer width="100%" height={240}>
           <BarChart data={data} layout="vertical" margin={{ left: 8, right: 16 }}>
@@ -52,52 +53,56 @@ export function CategoryChart({ metrics }: { metrics: Metrics }) {
   );
 }
 
-const OUTCOME_COLORS = ["#6366f1", "#10b981", "#ef4444"];
+const CHANNEL_COLOURS = ["#6366f1", "#10b981", "#f59e0b", "#ef4444", "#38bdf8", "#a78bfa"];
 
-export function OutcomesChart({ metrics }: { metrics: Metrics }) {
-  const analyzedOnly = Math.max(metrics.analyzed - metrics.actioned, 0);
-  const data = [
-    { name: "Analyzed", value: analyzedOnly },
-    { name: "Actioned", value: metrics.actioned },
-    { name: "Failed", value: metrics.failed },
-  ].filter((d) => d.value > 0);
+export function ChannelChart({ metrics }: { metrics: Metrics }) {
+  const data = metrics.channels.map((c) => ({
+    name: CHANNEL_LABEL[c.channel] ?? titleCase(c.channel),
+    value: c.count,
+  }));
 
   return (
     <Card>
       <CardHeader
-        title="Pipeline outcomes"
-        subtitle={`${metrics.actionsSucceeded} actions sent · ${metrics.actionsFailed} failed`}
+        title="Where tickets came from"
+        subtitle="One queue, however the customer got in touch"
       />
       <CardBody>
-        <ResponsiveContainer width="100%" height={240}>
-          <PieChart>
-            <Pie
-              data={data}
-              dataKey="value"
-              nameKey="name"
-              innerRadius={56}
-              outerRadius={92}
-              paddingAngle={2}
-              stroke="none"
-            >
-              {data.map((_, i) => (
-                <Cell key={i} fill={OUTCOME_COLORS[i % OUTCOME_COLORS.length]} />
+        {data.length === 0 ? (
+          <p className="py-16 text-center text-sm text-muted">No tickets yet.</p>
+        ) : (
+          <>
+            <ResponsiveContainer width="100%" height={240}>
+              <PieChart>
+                <Pie
+                  data={data}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={56}
+                  outerRadius={92}
+                  paddingAngle={2}
+                  stroke="none"
+                >
+                  {data.map((_, i) => (
+                    <Cell key={i} fill={CHANNEL_COLOURS[i % CHANNEL_COLOURS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip contentStyle={tooltipStyle} />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="mt-2 flex flex-wrap justify-center gap-4 text-xs text-muted">
+              {data.map((d, i) => (
+                <span key={d.name} className="flex items-center gap-1.5">
+                  <span
+                    className="inline-block h-2 w-2 rounded-full"
+                    style={{ background: CHANNEL_COLOURS[i % CHANNEL_COLOURS.length] }}
+                  />
+                  {d.name} · {d.value}
+                </span>
               ))}
-            </Pie>
-            <Tooltip contentStyle={tooltipStyle} />
-          </PieChart>
-        </ResponsiveContainer>
-        <div className="mt-2 flex flex-wrap justify-center gap-4 text-xs text-muted">
-          {data.map((d, i) => (
-            <span key={d.name} className="flex items-center gap-1.5">
-              <span
-                className="inline-block h-2 w-2 rounded-full"
-                style={{ background: OUTCOME_COLORS[i % OUTCOME_COLORS.length] }}
-              />
-              {d.name} · {d.value}
-            </span>
-          ))}
-        </div>
+            </div>
+          </>
+        )}
       </CardBody>
     </Card>
   );

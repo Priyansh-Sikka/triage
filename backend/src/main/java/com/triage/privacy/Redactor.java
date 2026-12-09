@@ -32,8 +32,13 @@ public class Redactor {
             // Aadhaar: 12 digits, usually in groups of four
             new Rule("AADHAAR", Pattern.compile(
                     "\\b\\d{4}[ \\-]?\\d{4}[ \\-]?\\d{4}\\b")),
+            // Matches a run of digit groups, international prefix and bracketed
+            // area code included; whether it is really a phone number is decided
+            // afterwards by counting digits, which is far more reliable than
+            // trying to express "7 to 15 digits in any grouping" as one regex.
             new Rule("PHONE", Pattern.compile(
-                    "(?:\\+\\d{1,3}[ \\-]?)?(?:\\(\\d{2,4}\\)[ \\-]?)?\\d{3,5}[ \\-]?\\d{3,5}\\b")),
+                    "(?:\\+\\d{1,3}[ \\-.]?)?(?:\\(\\d{1,4}\\)[ \\-.]?)?"
+                            + "\\d{2,5}(?:[ \\-.]?\\d{2,5}){1,4}")),
             new Rule("IP", Pattern.compile(
                     "\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b")),
             // Bearer tokens / API keys pasted into a support message
@@ -68,16 +73,25 @@ public class Redactor {
         return new Redaction(text, masked);
     }
 
+    private static final Pattern ISO_DATE = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
+
     /**
-     * Keep short standalone numbers readable. "down for 2 hours", "order 4471"
-     * and "500 errors" are the substance of a support message, not identifiers,
-     * and masking them would blind the model to the very detail it scores on.
+     * Decide whether a digit run is really an identifier.
+     *
+     * <p>Keeps short standalone numbers readable: "down for 2 hours", "order
+     * 4471" and "500 errors" are the substance of a support message, not
+     * identifiers, and masking them would blind the model to the very detail it
+     * scores on. Dates are exempt for the same reason — "failing since
+     * 2026-01-03" is a fact the model needs.
      */
     private static boolean shouldSkip(Rule rule, String match) {
         if (!rule.label().equals("PHONE")) {
             return false;
         }
-        String digits = match.replaceAll("\\D", "");
-        return digits.length() < 7;
+        if (ISO_DATE.matcher(match).find()) {
+            return true;
+        }
+        int digits = match.replaceAll("\\D", "").length();
+        return digits < 7 || digits > 15;
     }
 }

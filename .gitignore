@@ -17,3 +17,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.iml
+
+frontend/.next/
+frontend/node_modules/
+backend/target/
