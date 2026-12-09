@@ -14,7 +14,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** The structured output the AI agent produced for one ingestion. */
+/** The structured output the AI agent produced for one ticket. */
 @Entity
 @Table(name = "analysis")
 @Getter
@@ -26,8 +26,8 @@ public class Analysis {
     private UUID id;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ingestion_id", nullable = false, updatable = false)
-    private Ingestion ingestion;
+    @JoinColumn(name = "ticket_id", nullable = false, updatable = false)
+    private Ticket ticket;
 
     @Column(name = "urgency_score", nullable = false)
     private int urgencyScore;
@@ -37,6 +37,10 @@ public class Analysis {
 
     @Column(nullable = false)
     private String summary;
+
+    /** The model's one-line justification for the score, shown in the UI. */
+    @Column
+    private String reason;
 
     @Column(nullable = false)
     private String model;
@@ -51,15 +55,17 @@ public class Analysis {
     private Instant createdAt;
 
     public static Analysis of(
-            Ingestion ingestion,
+            Ticket ticket,
             int urgencyScore,
             String category,
             String summary,
+            String reason,
             String model,
             boolean fromCache,
             Integer latencyMs) {
         Analysis analysis = new Analysis();
-        analysis.ingestion = ingestion;
+        analysis.ticket = ticket;
+        analysis.reason = reason;
         analysis.urgencyScore = urgencyScore;
         analysis.category = category;
         analysis.summary = summary;

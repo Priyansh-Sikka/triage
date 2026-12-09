@@ -1,5 +1,6 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
+  shutdown: graceful
 
 spring:
   application:
@@ -9,6 +10,9 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/triage}
     username: ${DB_USER:triage}
     password: ${DB_PASSWORD:triage}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: 10000
 
   jpa:
     hibernate:
@@ -16,6 +20,7 @@ spring:
     open-in-view: false
     properties:
       hibernate.jdbc.time_zone: UTC
+      hibernate.jdbc.batch_size: 50
 
   flyway:
     enabled: true
@@ -25,41 +30,78 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      username: ${REDIS_USER:}
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_SSL:false}
+      timeout: 3s
 
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
     username: ${MAIL_USER:}
     password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_TLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
 
-  # AI Agent — Spring AI driving Claude (Anthropic).
+  # AI agent — Spring AI driving Claude.
   ai:
     anthropic:
-      api-key: ${ANTHROPIC_API_KEY}
+      api-key: ${ANTHROPIC_API_KEY:}
       chat:
         options:
-          # Default to the most capable model; switch to claude-haiku-4-5 for
-          # cheaper high-volume triage. (Model ids are exact — no date suffix.)
-          model: ${TRIAGE_MODEL:claude-opus-4-8}
+          # Haiku is the right default for high-volume triage: the task is
+          # classification against an explicit rubric, not open-ended reasoning.
+          model: ${TRIAGE_MODEL:claude-haiku-4-5}
           max-tokens: 1024
+          temperature: 0.0        # same message, same score
 
-# Application-specific knobs.
+# ----------------------------------------------------------- application --
 triage:
+  dashboard-origin: ${DASHBOARD_ORIGIN:http://localhost:3000}
+
   cache:
-    ttl: PT24H                    # how long an identical input's analysis is reused
+    ttl: ${CACHE_TTL:PT24H}           # how long an identical message's analysis is reused
+
   rate-limit:
-    requests-per-minute: 120      # per-tenant ingestion cap (Redis-backed)
+    requests-per-minute: ${RATE_LIMIT:120}   # per tenant, Redis-backed
+
   actions:
-    urgency-threshold: 8          # analyses at/above this score trigger actions
+    urgency-threshold: ${URGENCY_THRESHOLD:8}   # priority at/above this alerts
     webhook-url: ${TRIAGE_WEBHOOK_URL:}
     alert-email: ${TRIAGE_ALERT_EMAIL:}
+    from-email: ${TRIAGE_FROM_EMAIL:triage@localhost}
+
+  incident:
+    window: ${INCIDENT_WINDOW:PT10M}            # how far back to look for related reports
+    similarity-threshold: ${INCIDENT_SIMILARITY:0.42}
+    min-cluster-size: ${INCIDENT_MIN_CLUSTER:3} # reports needed before it is an incident
+
+  sla:
+    sweep-enabled: ${SLA_SWEEP_ENABLED:true}
+    sweep-interval-ms: ${SLA_SWEEP_INTERVAL_MS:60000}
+
+  security:
+    # Optional shared secret for the ingestion endpoints. Empty = open (local dev).
+    api-key: ${TRIAGE_API_KEY:}
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
 
 logging:
   level:
-    com.triage: INFO
+    com.triage: ${LOG_LEVEL:INFO}

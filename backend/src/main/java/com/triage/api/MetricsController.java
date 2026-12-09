@@ -1,42 +1,27 @@
 package com.triage.api;
 
 import com.triage.api.dto.MetricsResponse;
-import com.triage.api.dto.RecentItemView;
-import com.triage.repository.IngestionRepository;
 import com.triage.service.MetricsService;
-import java.util.List;
-import org.springframework.data.domain.PageRequest;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Read side for the dashboard: aggregate metrics and the recent item feed. */
 @RestController
 @RequestMapping("/api/v1")
+@Tag(name = "Metrics", description = "Dashboard aggregates, scoped to the tenant")
 public class MetricsController {
 
     private final MetricsService metricsService;
-    private final IngestionRepository ingestionRepository;
 
-    public MetricsController(MetricsService metricsService, IngestionRepository ingestionRepository) {
+    public MetricsController(MetricsService metricsService) {
         this.metricsService = metricsService;
-        this.ingestionRepository = ingestionRepository;
     }
 
     @GetMapping("/metrics")
-    public MetricsResponse metrics() {
-        return metricsService.snapshot();
-    }
-
-    @GetMapping("/ingestions")
-    public List<RecentItemView> recent(
-            @RequestHeader(name = "X-Tenant-Id", defaultValue = "default") String tenantId,
-            @RequestParam(defaultValue = "50") int limit) {
-        int capped = Math.min(Math.max(limit, 1), 200);
-        return ingestionRepository.findRecent(tenantId, PageRequest.of(0, capped)).stream()
-                .map(RecentItemView::from)
-                .toList();
+    public MetricsResponse metrics(
+            @RequestHeader(name = "X-Tenant-Id", defaultValue = "default") String tenantId) {
+        return metricsService.snapshot(tenantId);
     }
 }

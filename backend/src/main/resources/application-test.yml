@@ -1,0 +1,9 @@
+# Profile used by the slice tests: no Redis, no mail, no model calls.
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+triage:
+  sla:
+    sweep-enabled: false

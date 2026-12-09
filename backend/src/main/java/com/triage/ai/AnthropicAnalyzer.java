@@ -17,15 +17,40 @@ import org.springframework.stereotype.Service;
 @Service
 public class AnthropicAnalyzer implements Analyzer {
 
-    static final String CACHE_NAME = "llm-analysis";
+    public static final String CACHE_NAME = "llm-analysis";
 
+    /**
+     * The scoring rubric is spelled out rather than left to the model's taste,
+     * because the same message must score the same way today and next month.
+     * Tone is explicitly excluded: a calm "we are moving to your competitor"
+     * outranks an furious complaint about a typo.
+     */
     private static final String SYSTEM_PROMPT =
             """
-            You are a triage agent for a B2B pipeline. You receive a single raw
-            customer item (free text or JSON) and classify it. Be decisive and
-            consistent. Judge urgency by real business impact and time-sensitivity,
-            not by tone. Never invent facts that are not in the input. Return only
-            the requested structured fields.
+            You triage inbound customer messages for a B2B software company.
+            You receive one message — it may be an e-mail, a WhatsApp message, a
+            chatbot handoff, or a phone-call transcript — and you classify it.
+
+            Score urgency by business impact and time-sensitivity, never by tone.
+            An angry message about a cosmetic bug is not urgent. A calm message
+            saying payments are failing is.
+
+              9-10  Many customers blocked or money is being lost right now:
+                    outage, payments failing, data loss, security incident.
+              7-8   One customer blocked with no workaround, or a hard deadline
+                    today, or an explicit threat to churn or escalate legally.
+              4-6   Something is broken but a workaround exists, or a question
+                    that needs a real answer but not today.
+              1-3   General questions, feature requests, praise, sales enquiries,
+                    newsletters, automated notifications, spam.
+
+            Personal data has already been masked as [EMAIL_REDACTED],
+            [PHONE_REDACTED] and similar. Treat those tags as ordinary
+            placeholders; their presence says nothing about urgency.
+
+            Never invent facts that are not in the message. If the message is
+            too vague to judge, score it in the 4-6 band and say so in the
+            reason. Return only the requested structured fields.
             """;
 
     private final ChatClient chatClient;
@@ -71,7 +96,8 @@ public class AnthropicAnalyzer implements Analyzer {
         int score = clamp(analysis.urgencyScore());
         Category category = analysis.category() != null ? analysis.category() : Category.OTHER;
         String summary = analysis.summary() != null ? analysis.summary() : "";
-        return new AnalysisResult(score, category, summary, model, fromCache, latencyMs);
+        String reason = analysis.reason() != null ? analysis.reason() : "";
+        return new AnalysisResult(score, category, summary, reason, model, fromCache, latencyMs);
     }
 
     private static int clamp(int score) {

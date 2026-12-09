@@ -1,12 +1,20 @@
 package com.triage.action;
 
+import com.triage.domain.AlertKind;
+import java.time.Instant;
 import java.util.UUID;
 
-/** The structured event delivered to a webhook or summarised into an e-mail. */
+/** The JSON body delivered to a webhook. */
 public record ActionPayload(
-        UUID ingestionId,
+        AlertKind kind,
+        UUID ticketId,
+        UUID incidentId,
         String tenantId,
-        int urgencyScore,
+        String channel,
+        int priority,
+        String priorityLabel,
         String category,
         String summary,
-        String model) {}
+        String reason,
+        Instant dueAt,
+        String assigneeEmail) {}
