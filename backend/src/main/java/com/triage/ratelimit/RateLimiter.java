@@ -1,4 +1,4 @@
-package com.erdem.triage.ratelimit;
+package com.triage.ratelimit;
 
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;

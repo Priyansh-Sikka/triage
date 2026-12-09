@@ -1,8 +1,8 @@
-package com.erdem.triage.repository;
+package com.triage.repository;
 
-import com.erdem.triage.domain.Ingestion;
-import com.erdem.triage.domain.IngestionStatus;
-import com.erdem.triage.repository.projection.RecentItem;
+import com.triage.domain.Ingestion;
+import com.triage.domain.IngestionStatus;
+import com.triage.repository.projection.RecentItem;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;

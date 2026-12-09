@@ -62,4 +62,4 @@ management:
 
 logging:
   level:
-    com.erdem.triage: INFO
+    com.triage: INFO

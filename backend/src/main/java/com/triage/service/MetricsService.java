@@ -1,12 +1,12 @@
-package com.erdem.triage.service;
+package com.triage.service;
 
-import com.erdem.triage.api.dto.CategorySlice;
-import com.erdem.triage.api.dto.MetricsResponse;
-import com.erdem.triage.domain.ActionStatus;
-import com.erdem.triage.domain.IngestionStatus;
-import com.erdem.triage.repository.ActionExecutionRepository;
-import com.erdem.triage.repository.AnalysisRepository;
-import com.erdem.triage.repository.IngestionRepository;
+import com.triage.api.dto.CategorySlice;
+import com.triage.api.dto.MetricsResponse;
+import com.triage.domain.ActionStatus;
+import com.triage.domain.IngestionStatus;
+import com.triage.repository.ActionExecutionRepository;
+import com.triage.repository.AnalysisRepository;
+import com.triage.repository.IngestionRepository;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;

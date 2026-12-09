@@ -1,7 +1,7 @@
-package com.erdem.triage.ai;
+package com.triage.ai;
 
-import com.erdem.triage.domain.Category;
-import com.erdem.triage.support.Hashing;
+import com.triage.domain.Category;
+import com.triage.support.Hashing;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.Cache;

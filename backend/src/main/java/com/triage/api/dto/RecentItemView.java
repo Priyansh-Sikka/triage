@@ -1,7 +1,7 @@
-package com.erdem.triage.api.dto;
+package com.triage.api.dto;
 
-import com.erdem.triage.domain.IngestionStatus;
-import com.erdem.triage.repository.projection.RecentItem;
+import com.triage.domain.IngestionStatus;
+import com.triage.repository.projection.RecentItem;
 import java.time.Instant;
 import java.util.UUID;
 

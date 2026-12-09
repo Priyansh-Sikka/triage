@@ -1,10 +1,10 @@
-package com.erdem.triage.action;
+package com.triage.action;
 
-import com.erdem.triage.domain.ActionExecution;
-import com.erdem.triage.domain.ActionType;
-import com.erdem.triage.domain.Analysis;
-import com.erdem.triage.repository.ActionExecutionRepository;
-import com.erdem.triage.repository.AnalysisRepository;
+import com.triage.domain.ActionExecution;
+import com.triage.domain.ActionType;
+import com.triage.domain.Analysis;
+import com.triage.repository.ActionExecutionRepository;
+import com.triage.repository.AnalysisRepository;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.slf4j.Logger;

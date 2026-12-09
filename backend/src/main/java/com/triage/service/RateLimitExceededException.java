@@ -1,4 +1,4 @@
-package com.erdem.triage.service;
+package com.triage.service;
 
 public class RateLimitExceededException extends RuntimeException {
 

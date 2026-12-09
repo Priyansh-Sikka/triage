@@ -1,4 +1,4 @@
-package com.erdem.triage.config;
+package com.triage.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;

@@ -1,6 +1,6 @@
-package com.erdem.triage.api.dto;
+package com.triage.api.dto;
 
-import com.erdem.triage.service.IngestionOutcome;
+import com.triage.service.IngestionOutcome;
 import java.util.UUID;
 
 public record IngestResponse(

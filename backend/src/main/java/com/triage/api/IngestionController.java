@@ -1,9 +1,9 @@
-package com.erdem.triage.api;
+package com.triage.api;
 
-import com.erdem.triage.api.dto.IngestRequest;
-import com.erdem.triage.api.dto.IngestResponse;
-import com.erdem.triage.service.IngestionOutcome;
-import com.erdem.triage.service.IngestionService;
+import com.triage.api.dto.IngestRequest;
+import com.triage.api.dto.IngestResponse;
+import com.triage.service.IngestionOutcome;
+import com.triage.service.IngestionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;

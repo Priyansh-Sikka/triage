@@ -1,6 +1,6 @@
-package com.erdem.triage.ai;
+package com.triage.ai;
 
-import com.erdem.triage.domain.Category;
+import com.triage.domain.Category;
 
 /**
  * The outcome of analysing one item: the AI's structured judgement plus the

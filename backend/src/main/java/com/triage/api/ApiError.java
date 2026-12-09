@@ -1,4 +1,4 @@
-package com.erdem.triage.api;
+package com.triage.api;
 
 import java.time.Instant;
 

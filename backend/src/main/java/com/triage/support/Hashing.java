@@ -1,4 +1,4 @@
-package com.erdem.triage.support;
+package com.triage.support;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

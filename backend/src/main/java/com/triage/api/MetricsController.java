@@ -1,9 +1,9 @@
-package com.erdem.triage.api;
+package com.triage.api;
 
-import com.erdem.triage.api.dto.MetricsResponse;
-import com.erdem.triage.api.dto.RecentItemView;
-import com.erdem.triage.repository.IngestionRepository;
-import com.erdem.triage.service.MetricsService;
+import com.triage.api.dto.MetricsResponse;
+import com.triage.api.dto.RecentItemView;
+import com.triage.repository.IngestionRepository;
+import com.triage.service.MetricsService;
 import java.util.List;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.GetMapping;

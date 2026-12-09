@@ -1,4 +1,4 @@
-package com.erdem.triage.api.dto;
+package com.triage.api.dto;
 
 import java.util.List;
 

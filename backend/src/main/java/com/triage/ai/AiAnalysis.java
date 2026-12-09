@@ -1,6 +1,6 @@
-package com.erdem.triage.ai;
+package com.triage.ai;
 
-import com.erdem.triage.domain.Category;
+import com.triage.domain.Category;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 
 /**

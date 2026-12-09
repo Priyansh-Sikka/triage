@@ -1,6 +1,6 @@
-package com.erdem.triage.service;
+package com.triage.service;
 
-import com.erdem.triage.domain.Category;
+import com.triage.domain.Category;
 import java.util.UUID;
 
 /** What the caller gets back after a single item is triaged end to end. */

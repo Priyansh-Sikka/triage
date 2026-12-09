@@ -1,7 +1,7 @@
-package com.erdem.triage.repository;
+package com.triage.repository;
 
-import com.erdem.triage.domain.Analysis;
-import com.erdem.triage.repository.projection.CategoryCount;
+import com.triage.domain.Analysis;
+import com.triage.repository.projection.CategoryCount;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.Query;

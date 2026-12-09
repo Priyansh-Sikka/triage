@@ -1,6 +1,6 @@
-package com.erdem.triage.config;
+package com.triage.config;
 
-import com.erdem.triage.ai.AnthropicAnalyzer;
+import com.triage.ai.AnthropicAnalyzer;
 import java.time.Duration;
 import org.springframework.boot.autoconfigure.cache.RedisCacheManagerBuilderCustomizer;
 import org.springframework.beans.factory.annotation.Value;

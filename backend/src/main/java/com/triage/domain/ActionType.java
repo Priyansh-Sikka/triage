@@ -1,4 +1,4 @@
-package com.erdem.triage.domain;
+package com.triage.domain;
 
 public enum ActionType {
     WEBHOOK,

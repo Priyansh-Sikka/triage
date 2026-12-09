@@ -1,4 +1,4 @@
-package com.erdem.triage.ai;
+package com.triage.ai;
 
 /**
  * Port: turn raw text into a structured {@link AnalysisResult}. The application

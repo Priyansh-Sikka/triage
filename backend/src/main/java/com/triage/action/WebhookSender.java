@@ -1,4 +1,4 @@
-package com.erdem.triage.action;
+package com.triage.action;
 
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;

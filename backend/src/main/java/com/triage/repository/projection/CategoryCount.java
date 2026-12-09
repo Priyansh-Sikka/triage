@@ -1,4 +1,4 @@
-package com.erdem.triage.repository.projection;
+package com.triage.repository.projection;
 
 /** Lightweight projection for the category breakdown chart. */
 public interface CategoryCount {

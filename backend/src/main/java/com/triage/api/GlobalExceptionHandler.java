@@ -1,7 +1,7 @@
-package com.erdem.triage.api;
+package com.triage.api;
 
-import com.erdem.triage.service.AnalysisFailedException;
-import com.erdem.triage.service.RateLimitExceededException;
+import com.triage.service.AnalysisFailedException;
+import com.triage.service.RateLimitExceededException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

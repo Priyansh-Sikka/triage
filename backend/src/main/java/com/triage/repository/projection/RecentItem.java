@@ -1,6 +1,6 @@
-package com.erdem.triage.repository.projection;
+package com.triage.repository.projection;
 
-import com.erdem.triage.domain.IngestionStatus;
+import com.triage.domain.IngestionStatus;
 import java.time.Instant;
 import java.util.UUID;
 

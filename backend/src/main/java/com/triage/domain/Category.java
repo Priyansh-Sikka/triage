@@ -1,4 +1,4 @@
-package com.erdem.triage.domain;
+package com.triage.domain;
 
 /** The structured category the AI agent must classify each item into. */
 public enum Category {
