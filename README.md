@@ -251,7 +251,18 @@ cd backend && mvn verify
 
 The suite runs without an API key: the model sits behind the `Analyzer` port and
 is stubbed everywhere, so a green build never depends on a paid third party
-being reachable. The golden-set evaluation is opt-in:
+being reachable.
+
+`TriagePipelineIntegrationTest` runs the real pipeline against Postgres and
+Redis in Testcontainers, and skips itself when no Docker daemon is reachable.
+On Docker Engine 29 or newer the bundled client negotiates an API version the
+daemon has dropped, so pass the version explicitly:
+
+```bash
+mvn verify -Dapi.version=1.44
+```
+
+The golden-set evaluation is opt-in:
 
 ```bash
 ANTHROPIC_API_KEY=sk-ant-... mvn test -Dtest=GoldenSetEvaluationTest -Deval=true

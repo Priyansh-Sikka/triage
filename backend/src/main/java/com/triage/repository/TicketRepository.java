@@ -27,12 +27,19 @@ public interface TicketRepository extends JpaRepository<Ticket, UUID> {
     Optional<Ticket> findByTenantIdAndChannelAndExternalId(
             String tenantId, Channel channel, String externalId);
 
+    /**
+     * Candidates for incident grouping.
+     *
+     * <p>Tickets whose analysis failed are deliberately included. They are real
+     * customer messages, and if the model provider is down during an outage —
+     * exactly when several incidents start — excluding them would switch
+     * grouping off at the moment it matters most.
+     */
     @Query("""
             select t from Ticket t
             where t.tenantId = :tenantId
               and t.incident is null
               and t.createdAt >= :since
-              and t.status <> com.triage.domain.TicketStatus.FAILED
             order by t.createdAt desc
             """)
     List<Ticket> findUngroupedSince(

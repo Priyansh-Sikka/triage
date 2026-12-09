@@ -111,6 +111,20 @@ class PriorityPolicyTest {
     }
 
     @Test
+    @DisplayName("a model outage does not hide an incident — membership still forces P1")
+    void failureInsideAnIncidentStillEscalates() {
+        PriorityDecision decision = policy.decide(
+                AnalysisResult.unavailable("none", "timeout"),
+                PriorityContext.of(CustomerPlan.FREE, "checkout broken")
+                        .withIncident(true)
+                        .failed());
+
+        assertThat(decision.priority()).isEqualTo(10);
+        assertThat(decision.label()).isEqualTo(PriorityLabel.P1);
+        assertThat(decision.needsReview()).isTrue();
+    }
+
+    @Test
     @DisplayName("the enterprise bump cannot push a score past 10")
     void clampsAtTen() {
         PriorityDecision decision = policy.decide(

@@ -81,7 +81,7 @@ public class IncidentDetector {
                 incidentRepository.save(open);
                 ticket.setIncident(open);
                 log.debug("Ticket {} joined incident {} (similarity {})", ticket.getId(), open.getId(), score);
-                return new IncidentMatch(open, false, false);
+                return IncidentMatch.joined(open);
             }
         }
 
@@ -118,7 +118,7 @@ public class IncidentDetector {
 
         log.info("Opened incident {} for tenant {} with {} tickets",
                 incident.getId(), incident.getTenantId(), incident.getTicketCount());
-        return new IncidentMatch(incident, true, true);
+        return new IncidentMatch(incident, true, true, List.copyOf(siblings));
     }
 
     /** Close incidents that have gone quiet for a full window. */

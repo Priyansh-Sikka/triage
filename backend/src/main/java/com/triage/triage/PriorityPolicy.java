@@ -53,6 +53,14 @@ public class PriorityPolicy {
         List<String> rules = new ArrayList<>();
 
         if (context.analysisFailed()) {
+            // Incident membership is evidence the model is not needed for:
+            // several people independently reported the same thing. A provider
+            // outage is precisely when real incidents go unnoticed, so this
+            // must not fall through to the mid-scale default.
+            if (context.partOfIncident()) {
+                rules.add("AI unavailable, but part of an active incident — raised to P1");
+                return new PriorityDecision(10, PriorityLabel.P1, analysis.urgencyScore(), rules, true);
+            }
             rules.add("AI analysis unavailable — parked at P3 for human review");
             return new PriorityDecision(
                     FALLBACK_PRIORITY, PriorityLabel.of(FALLBACK_PRIORITY),

@@ -213,6 +213,15 @@ class TriagePipelineIntegrationTest {
         assertThat(ticketRepository.findById(one.ticketId()).orElseThrow().getIncident()).isNotNull();
         assertThat(ticketRepository.findById(two.ticketId()).orElseThrow().getIncident()).isNotNull();
 
+        // Every message in the incident carries the incident's priority, not the
+        // one it was given before the pattern was visible.
+        assertThat(ticketRepository.findById(one.ticketId()).orElseThrow().getPriority())
+                .isEqualTo(10);
+        assertThat(ticketRepository.findById(two.ticketId()).orElseThrow().getPriority())
+                .isEqualTo(10);
+        assertThat(ticketRepository.findById(one.ticketId()).orElseThrow().getPriorityLabel())
+                .isEqualTo(PriorityLabel.P1);
+
         // One page, not three: exactly one INCIDENT row in the alert log.
         long incidentAlerts = alertLogRepository.findAll().stream()
                 .filter(a -> a.getTenantId().equals(tenant))

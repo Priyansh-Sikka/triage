@@ -102,6 +102,7 @@ public class TriageWorkflow {
             eventRepository.save(TicketEvent.of(
                     ticket, TicketEventType.INCIDENT_LINKED, "system",
                     "Linked to incident " + match.incident().getId()));
+            raiseAbsorbed(match, decision);
         }
 
         // 3. Deadline, then owner.
@@ -154,6 +155,27 @@ public class TriageWorkflow {
                 decision.needsReview(),
                 redaction.maskedCount(),
                 false);
+    }
+
+    /**
+     * The messages that arrived before anyone knew there was an incident were
+     * triaged on their own merits. Once the pattern is visible they are part of
+     * the same outage, so they get the same priority and the same deadline —
+     * otherwise the queue shows one P1 and several P3s for one event, and an
+     * agent working top-down would miss most of it.
+     */
+    private void raiseAbsorbed(IncidentMatch match, PriorityDecision decision) {
+        for (Ticket sibling : match.absorbed()) {
+            apply(sibling, decision);
+            slaService.applyDeadline(sibling, decision.label());
+            // The clock restarts from the original arrival, not from now: the
+            // customer has been waiting since they wrote in.
+            eventRepository.save(TicketEvent.of(
+                    sibling, TicketEventType.INCIDENT_LINKED, "system",
+                    "Re-prioritised to " + decision.label() + " — incident "
+                            + match.incident().getId()));
+            ticketRepository.save(sibling);
+        }
     }
 
     /**
