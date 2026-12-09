@@ -1,0 +1,65 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: triage
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/triage}
+    username: ${DB_USER:triage}
+    password: ${DB_PASSWORD:triage}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate          # schema is owned by Flyway, never by Hibernate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+
+  # AI Agent — Spring AI driving Claude (Anthropic).
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY}
+      chat:
+        options:
+          # Default to the most capable model; switch to claude-haiku-4-5 for
+          # cheaper high-volume triage. (Model ids are exact — no date suffix.)
+          model: ${TRIAGE_MODEL:claude-opus-4-8}
+          max-tokens: 1024
+
+# Application-specific knobs.
+triage:
+  cache:
+    ttl: PT24H                    # how long an identical input's analysis is reused
+  rate-limit:
+    requests-per-minute: 120      # per-tenant ingestion cap (Redis-backed)
+  actions:
+    urgency-threshold: 8          # analyses at/above this score trigger actions
+    webhook-url: ${TRIAGE_WEBHOOK_URL:}
+    alert-email: ${TRIAGE_ALERT_EMAIL:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+logging:
+  level:
+    com.erdem.triage: INFO
