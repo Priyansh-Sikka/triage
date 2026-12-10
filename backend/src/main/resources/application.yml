@@ -80,6 +80,21 @@ triage:
     similarity-threshold: ${INCIDENT_SIMILARITY:0.30}
     min-cluster-size: ${INCIDENT_MIN_CLUSTER:3} # reports needed before it is an incident
 
+  # Optional: read a real mailbox over IMAP instead of receiving a provider
+  # webhook. Off by default; a webhook is the better production path, but it
+  # needs a domain whose MX records you control.
+  mailbox:
+    enabled: ${MAILBOX_ENABLED:false}
+    host: ${MAILBOX_HOST:imap.gmail.com}
+    port: ${MAILBOX_PORT:993}
+    username: ${MAILBOX_USER:}
+    password: ${MAILBOX_PASSWORD:}      # Gmail: an app password, not the account password
+    folder: ${MAILBOX_FOLDER:INBOX}
+    tenant: ${MAILBOX_TENANT:default}
+    default-plan: ${MAILBOX_PLAN:STANDARD}
+    poll-interval-ms: ${MAILBOX_POLL_MS:20000}
+    initial-delay-ms: ${MAILBOX_INITIAL_DELAY_MS:10000}
+
   sla:
     sweep-enabled: ${SLA_SWEEP_ENABLED:true}
     sweep-interval-ms: ${SLA_SWEEP_INTERVAL_MS:60000}

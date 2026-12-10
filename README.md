@@ -61,10 +61,19 @@ Each adapter does one thing — translate a provider's payload into a common
 | Channel | Endpoint | Shape |
 | --- | --- | --- |
 | E-mail | `POST /api/v1/channels/email` | SendGrid / Mailgun / Postmark JSON |
+| E-mail (no domain) | IMAP polling | any mailbox, incl. Gmail — see below |
 | WhatsApp | `POST /api/v1/channels/whatsapp` | Twilio form-encoded, or Meta JSON |
 | Chat handoff | `POST /api/v1/channels/chat` | conversation id + transcript |
 | Call transcript | `POST /api/v1/channels/voice` | call id + transcript |
 | Direct | `POST /api/v1/ingest` | JSON or `text/plain` |
+
+**Receiving real e-mail without a domain.** A provider webhook is the better
+production path, but it needs MX records you control. Set `MAILBOX_ENABLED=true`
+with the IMAP details of any mailbox and `MailboxPoller` reads unread messages
+every 20 seconds instead — enough to e-mail a demo address from your phone and
+watch the ticket appear. It asks only for UNSEEN mail and marks each message
+SEEN, so a restart does not re-ingest the inbox, and the `Message-ID` still
+guards against duplicates if something is marked unread by hand.
 
 A partial unique index on `(tenant_id, channel, external_id)` turns a redelivered
 webhook into a no-op. This is not defensive programming: every provider worth
@@ -202,6 +211,24 @@ Three decisions worth pointing at:
 ## Running it locally
 
 ```bash
+cp backend/.env.example backend/.env    # add your ANTHROPIC_API_KEY
+./scripts/dev.sh                        # starts everything
+```
+
+That brings up Postgres, Redis and Mailhog in Docker, the backend on :8080 and
+the dashboard on :3000, waiting for each to be healthy before starting the
+next. Without an API key it still runs — messages are stored, given a deadline
+and routed, but every one is parked at P3 "needs review" rather than scored.
+
+| | |
+| --- | --- |
+| Dashboard | <http://localhost:3000> |
+| API docs | <http://localhost:8080/swagger-ui.html> |
+| Mailhog | <http://localhost:8025> — every alert lands here |
+
+<details><summary>Or start the three parts by hand</summary>
+
+```bash
 docker compose up -d        # Postgres :5432, Redis :6379, Mailhog :8025
 
 cd backend
@@ -212,6 +239,7 @@ cd ../frontend
 cp .env.local.example .env.local
 npm install && npm run dev  # http://localhost:3000
 ```
+</details>
 
 Then open the dashboard and press **Simulate outage**. Twelve messages arrive
 across four channels; the six about payments collapse into one incident that
