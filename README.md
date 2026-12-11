@@ -297,10 +297,14 @@ ANTHROPIC_API_KEY=sk-ant-... mvn test -Dtest=GoldenSetEvaluationTest -Deval=true
 
 ## Deployment
 
-Free tiers throughout except the Anthropic key. Full walkthrough in
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Neon (Postgres), Upstash (Redis),
-Render (backend, Docker), Vercel (dashboard), any SMTP free tier for alerts, and
-the Twilio WhatsApp sandbox for a live demo from your own phone.
+Free tiers throughout except the Anthropic key: Neon (Postgres), Upstash
+(Redis), Render (backend, Docker), Vercel (dashboard), any SMTP free tier for
+alerts, and the Twilio WhatsApp sandbox for a live demo from your own phone.
+
+- [docs/DEPLOY-STEP-BY-STEP.md](docs/DEPLOY-STEP-BY-STEP.md) — every click, and
+  what each piece is for. Start here if you have not deployed anything before.
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — the same thing in one page, for
+  when you have done it once.
 
 ---
 

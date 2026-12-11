@@ -1,5 +1,10 @@
 # Deploying Triage
 
+> Never deployed anything before? Read
+> [DEPLOY-STEP-BY-STEP.md](DEPLOY-STEP-BY-STEP.md) instead — same destination,
+> every click spelled out, with an explanation of what each piece is for. This
+> page assumes you have done this kind of thing already.
+
 Everything here runs on a free tier except the Anthropic API key. Free tiers
 change often — check each provider's current page when you sign up.
 
