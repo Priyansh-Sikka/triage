@@ -11,7 +11,7 @@ services:
     name: triage-backend
     runtime: docker
     plan: free
-    region: oregon
+    region: singapore        # same region as Neon and Upstash (ap-southeast-1)
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /actuator/health
