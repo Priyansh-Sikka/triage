@@ -234,6 +234,29 @@ round-robin assignment.
 It is deliberately non-essential. If Redis dies the app keeps working, just
 more expensively. That is a design choice, not an accident.
 
+> **Already done.** Database `Triage` exists on Upstash in `ap-southeast-1`,
+> the same region as Neon. The values Render needs are in
+> `backend/.env.upstash`, gitignored.
+
+> **Use the TCP credentials, not the REST ones.** Upstash's console pushes
+> `UPSTASH_REDIS_REST_URL` / `_REST_TOKEN` and an `@upstash/redis` JavaScript
+> client. That is for JS apps. Spring Data Redis speaks the Redis TCP protocol
+> through Lettuce, so what it needs is host, port 6379, password and TLS — the
+> `redis-cli --tls` line in the console. The password is the same string as the
+> REST token.
+
+> **If port 6379 is refused from your laptop, that is your ISP.** Many consumer
+> ISPs block the Redis port outbound. It does not affect Render, whose network
+> is unrestricted. You can still confirm the database is alive over HTTPS:
+>
+> ```bash
+> curl -H "Authorization: Bearer $REDIS_PASSWORD" https://$REDIS_HOST/ping
+> # {"result":"PONG"}
+> ```
+>
+> The real proof is `/actuator/health` returning `UP` once Render is deployed:
+> that health check covers Redis.
+
 1. **<https://upstash.com>** → sign up with GitHub.
 2. **Create Database** → Redis.
    - Name: `triage`
@@ -294,8 +317,9 @@ to say.
    | `DB_USER` | from `backend/.env.neon` |
    | `DB_PASSWORD` | from `backend/.env.neon` |
    | `DB_POOL_SIZE` | `5` |
-   | `REDIS_HOST` | from Upstash |
-   | `REDIS_PASSWORD` | from Upstash |
+   | `REDIS_HOST` | from `backend/.env.upstash` |
+   | `REDIS_PASSWORD` | from `backend/.env.upstash` |
+   | `REDIS_SSL` | `true` |
    | `DASHBOARD_ORIGIN` | **leave blank for now** — Part 6 creates it |
    | `TRIAGE_ALERT_EMAIL` | your own email, for SLA breach alerts |
    | `MAIL_*` | leave blank for now — Part 7 |
