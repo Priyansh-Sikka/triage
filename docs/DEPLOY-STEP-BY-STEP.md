@@ -164,6 +164,13 @@ that calls the API in a loop stops at $5 instead of $500.
 incident, SLA deadline and alert is a row in it. If it goes away, the product
 has no memory.
 
+> **Already done.** The project `Triage` exists on Neon in `aws-ap-southeast-1`,
+> the repo is linked to it (see `.neon`), and all four Flyway migrations have
+> been applied — the production schema is live. The three values Render needs
+> are sitting in `backend/.env.neon`, gitignored. Read the rest of this part
+> anyway: it explains what a connection string is, which is worth knowing the
+> first time. Then skip to Part 4.
+
 1. Go to **<https://neon.com>** → Sign up with GitHub (fewest clicks).
 2. It drops you into a "Create project" screen:
    - Project name: `triage`
@@ -283,9 +290,10 @@ to say.
    | Variable | Value |
    | --- | --- |
    | `ANTHROPIC_API_KEY` | your `sk-ant-...` key |
-   | `DB_URL` | the `jdbc:postgresql://...` you built in Part 3 |
-   | `DB_USER` | from Neon |
-   | `DB_PASSWORD` | from Neon |
+   | `DB_URL` | from `backend/.env.neon`, without the quotes |
+   | `DB_USER` | from `backend/.env.neon` |
+   | `DB_PASSWORD` | from `backend/.env.neon` |
+   | `DB_POOL_SIZE` | `5` |
    | `REDIS_HOST` | from Upstash |
    | `REDIS_PASSWORD` | from Upstash |
    | `DASHBOARD_ORIGIN` | **leave blank for now** — Part 6 creates it |

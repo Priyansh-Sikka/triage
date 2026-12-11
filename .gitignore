@@ -21,3 +21,5 @@ Thumbs.db
 frontend/.next/
 frontend/node_modules/
 backend/target/
+.neon
+node_modules/
