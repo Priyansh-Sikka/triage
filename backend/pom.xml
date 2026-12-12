@@ -90,10 +90,13 @@
             <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
 
-        <!-- AI Agent: Spring AI + Anthropic (Claude) -->
+        <!-- AI Agent: Spring AI over any OpenAI-compatible endpoint. The
+             application only ever touches ChatClient, so the provider is a
+             matter of configuration: Gemini by default, and Groq, OpenRouter
+             or OpenAI itself by changing LLM_BASE_URL and TRIAGE_MODEL. -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-starter-model-anthropic</artifactId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
         </dependency>
 
         <!-- Boilerplate reduction -->

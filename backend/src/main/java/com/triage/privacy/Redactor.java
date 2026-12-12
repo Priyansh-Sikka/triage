@@ -37,9 +37,11 @@ public class Redactor {
     private static final List<Rule> RULES = List.of(
             new Rule("EMAIL", Pattern.compile(
                     "[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}")),
-            // Tokens and keys pasted into a support message
+            // Tokens and keys pasted into a support message. AIza... is a
+            // Google API key, which this project's own default provider issues.
             new Rule("SECRET", Pattern.compile(
-                    "\\b(?:sk|pk|ghp|gho|xox[baprs])[-_][A-Za-z0-9\\-_]{12,}\\b")),
+                    "\\b(?:(?:sk|pk|ghp|gho|xox[baprs])[-_][A-Za-z0-9\\-_]{12,}"
+                            + "|AIza[A-Za-z0-9\\-_]{30,})\\b")),
             new Rule("IP", Pattern.compile(
                     "\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b")),
             // 13-19 digit card-like runs, optionally grouped by spaces or dashes

@@ -26,7 +26,7 @@ jobs:
 
       - name: Build and test
         working-directory: backend
-        # No ANTHROPIC_API_KEY here on purpose: the suite must pass without one.
+        # No LLM_API_KEY here on purpose: the suite must pass without one.
         # The model is behind the Analyzer port and is stubbed in every test, so
         # a green build never depends on a paid third party being reachable.
         run: mvn -B verify

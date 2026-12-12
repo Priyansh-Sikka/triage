@@ -5,12 +5,12 @@
 > every click spelled out, with an explanation of what each piece is for. This
 > page assumes you have done this kind of thing already.
 
-Everything here runs on a free tier except the Anthropic API key. Free tiers
-change often — check each provider's current page when you sign up.
+Everything here runs on a free tier. Free tiers change often — check each
+provider's current page when you sign up.
 
 | Piece | Where | Cost |
 | --- | --- | --- |
-| Claude API | console.anthropic.com | pay per use; a few dollars of prepaid credit covers building and demos |
+| Model API | aistudio.google.com (Gemini) | free tier, no credit card; any OpenAI-compatible provider also works |
 | PostgreSQL | Neon | free tier |
 | Redis | Upstash | free tier |
 | Backend | Render (Docker) | free |
@@ -126,7 +126,7 @@ Then open `/swagger-ui.html` on the backend for the full API.
 
 ## Costs in practice
 
-With `claude-haiku-4-5`, a 24-hour response cache and a demo-sized volume, the
-model spend is cents per day. The cache is what keeps a repeated demo from
+With a small fast model, a 24-hour response cache and a demo-sized volume, the
+model spend is zero on Gemini's free tier. The cache is what keeps a repeated demo from
 costing anything at all: the second run of the same simulation is served
 entirely from Redis, which the dashboard shows as a rising cache hit rate.

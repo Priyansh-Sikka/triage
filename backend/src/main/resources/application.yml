@@ -47,15 +47,27 @@ spring:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
 
-  # AI agent — Spring AI driving Claude.
+  # AI agent — Spring AI over an OpenAI-compatible endpoint.
+  #
+  # Default is Google Gemini, whose free tier needs no credit card. Any
+  # OpenAI-compatible provider works by setting LLM_BASE_URL and TRIAGE_MODEL:
+  #   Gemini  https://generativelanguage.googleapis.com/v1beta/openai
+  #   Groq    https://api.groq.com/openai/v1          (completions-path /chat/completions)
+  #   OpenAI  https://api.openai.com                  (completions-path /v1/chat/completions)
   ai:
-    anthropic:
-      api-key: ${ANTHROPIC_API_KEY:}
+    model:
+      embedding: none          # this app classifies; it never embeds
+    openai:
+      api-key: ${LLM_API_KEY:}
+      base-url: ${LLM_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai}
       chat:
+        # Gemini serves completions at <base>/chat/completions, not the
+        # OpenAI default of <base>/v1/chat/completions.
+        completions-path: ${LLM_COMPLETIONS_PATH:/chat/completions}
         options:
-          # Haiku is the right default for high-volume triage: the task is
+          # A small, fast model is right for high-volume triage: the task is
           # classification against an explicit rubric, not open-ended reasoning.
-          model: ${TRIAGE_MODEL:claude-haiku-4-5}
+          model: ${TRIAGE_MODEL:gemini-2.5-flash}
           max-tokens: 1024
           temperature: 0.0        # same message, same score
 

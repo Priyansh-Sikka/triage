@@ -52,6 +52,17 @@ class RedactorTest {
     }
 
     @Test
+    @DisplayName("masks a Google API key, the kind this project's own provider issues")
+    void masksGoogleApiKey() {
+        String key = "AIzaSyB1cD3fG4hJ5kL6mN7pQ8rS9tU0vW1xY2z";    // 39 chars, like a real one
+        Redaction result = redactor.redact("key " + key + " stopped working after 2 hours");
+
+        assertThat(result.text()).doesNotContain(key);
+        assertThat(result.text()).contains("[SECRET_REDACTED]");
+        assertThat(result.text()).contains("2 hours");   // the complaint survives
+    }
+
+    @Test
     @DisplayName("leaves short numbers alone — they carry the meaning of the message")
     void keepsShortNumbers() {
         Redaction result = redactor.redact("Checkout has been down for 2 hours and we see 500 errors");

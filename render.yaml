@@ -1,5 +1,6 @@
-# Render blueprint. Free plan throughout; Postgres and Redis come from Neon and
-# Upstash because Render's own free database expires after 30 days.
+# Render blueprint. Free plan throughout: Postgres from Neon, Redis from
+# Upstash (Render's own free database expires after 30 days), and the model
+# from Google Gemini's free tier.
 #
 #   1. Create the database and cache first, copy their connection strings.
 #   2. Set the secret values in the Render dashboard, not here.
@@ -16,7 +17,7 @@ services:
     dockerContext: ./backend
     healthCheckPath: /actuator/health
     envVars:
-      - key: ANTHROPIC_API_KEY
+      - key: LLM_API_KEY
         sync: false            # set in the dashboard
       - key: DB_URL
         sync: false            # jdbc:postgresql://...neon.tech/triage?sslmode=require
@@ -33,7 +34,12 @@ services:
       - key: REDIS_SSL
         value: "true"
       - key: TRIAGE_MODEL
-        value: claude-haiku-4-5
+        value: gemini-2.5-flash
+      # Any OpenAI-compatible provider works; these two select it.
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: LLM_COMPLETIONS_PATH
+        value: /chat/completions
       - key: DASHBOARD_ORIGIN
         sync: false            # https://your-app.vercel.app
       - key: TRIAGE_ALERT_EMAIL

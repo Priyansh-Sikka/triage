@@ -78,7 +78,7 @@ class TriagePipelineIntegrationTest {
         registry.add("spring.datasource.password", POSTGRES::getPassword);
         registry.add("spring.data.redis.host", REDIS::getHost);
         registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
-        registry.add("spring.ai.anthropic.api-key", () -> "test-key-not-used");
+        registry.add("spring.ai.openai.api-key", () -> "test-key-not-used");
         // The sweep is exercised directly in its own test rather than on a timer.
         registry.add("triage.sla.sweep-enabled", () -> false);
         registry.add("triage.incident.min-cluster-size", () -> 3);

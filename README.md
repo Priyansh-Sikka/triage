@@ -14,7 +14,7 @@ missed.
                      ▼
         ┌────────────────────────────┐
         │ 1. redact PII              │  masked before storage and before the model
-        │ 2. score (Claude)          │  urgency 1-10 + category + reason
+        │ 2. score (LLM)             │  urgency 1-10 + category + reason
         │ 3. apply business rules    │  plan tier, money/security floors, spam cap
         │ 4. group into incidents    │  40 reports → 1 page to on-call
         │ 5. set deadline + assignee │  P1 15m … P4 3d, round-robin by team
@@ -82,7 +82,7 @@ ticket and a second page to on-call.
 
 ### Priority: the model proposes, the rules dispose
 
-Claude returns `{urgencyScore 1-10, category, summary, reason}` against an
+The model returns `{urgencyScore 1-10, category, summary, reason}` against an
 explicit rubric. `PriorityPolicy` then adjusts it, because some things the model
 cannot know and some decisions must be guaranteed rather than probable:
 
@@ -166,7 +166,7 @@ from it.
 
 | Layer | Tech |
 | --- | --- |
-| Backend | Spring Boot 3.4, Java 17, Spring AI (Anthropic) |
+| Backend | Spring Boot 3.4, Java 17, Spring AI (any OpenAI-compatible provider; Gemini by default) |
 | Data | PostgreSQL + Flyway |
 | Cache / coordination | Redis — LLM response cache, rate limiter, round-robin cursor |
 | Frontend | Next.js 14 (App Router), TailwindCSS, Recharts |
@@ -179,7 +179,7 @@ from it.
 com.triage
 ├── channel/     InboundMessage — the one shape every adapter produces
 ├── privacy/     Redactor — PII masked before storage and before the model
-├── ai/          Analyzer port + AnthropicAnalyzer (schema-constrained output)
+├── ai/          Analyzer port + LlmAnalyzer (schema-constrained output)
 ├── triage/      PriorityPolicy — the business rules over the model's score
 ├── incident/    TextSimilarity port + IncidentDetector
 ├── sla/         SlaService, SlaScheduler, SchedulerLock (advisory lock)
@@ -211,7 +211,7 @@ Three decisions worth pointing at:
 ## Running it locally
 
 ```bash
-cp backend/.env.example backend/.env    # add your ANTHROPIC_API_KEY
+cp backend/.env.example backend/.env    # add your LLM_API_KEY
 ./scripts/dev.sh                        # starts everything
 ```
 
@@ -232,7 +232,7 @@ and routed, but every one is parked at P3 "needs review" rather than scored.
 docker compose up -d        # Postgres :5432, Redis :6379, Mailhog :8025
 
 cd backend
-export ANTHROPIC_API_KEY=sk-ant-...
+export LLM_API_KEY=AIza...
 mvn spring-boot:run         # JDK 17, Maven 3.9+
 
 cd ../frontend
@@ -290,14 +290,14 @@ older daemon.)
 The golden-set evaluation is opt-in:
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-... mvn test -Dtest=GoldenSetEvaluationTest -Deval=true
+LLM_API_KEY=AIza... mvn test -Dtest=GoldenSetEvaluationTest -Deval=true
 ```
 
 ---
 
 ## Deployment
 
-Free tiers throughout except the Anthropic key: Neon (Postgres), Upstash
+Free tiers throughout, model included: Neon (Postgres), Upstash
 (Redis), Render (backend, Docker), Vercel (dashboard), any SMTP free tier for
 alerts, and the Twilio WhatsApp sandbox for a live demo from your own phone.
 
@@ -312,8 +312,8 @@ alerts, and the Twilio WhatsApp sandbox for a live demo from your own phone.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | — | required |
-| `TRIAGE_MODEL` | `claude-haiku-4-5` | classification against a fixed rubric; a bigger model is not the bottleneck |
+| `LLM_API_KEY` | — | required |
+| `TRIAGE_MODEL` | `gemini-2.5-flash` | classification against a fixed rubric; a bigger model is not the bottleneck |
 | `URGENCY_THRESHOLD` | `8` | priority at or above which a standalone ticket alerts |
 | `INCIDENT_WINDOW` | `PT10M` | how far back to look for related reports |
 | `INCIDENT_SIMILARITY` | `0.30` | overlap needed to call two messages the same issue |

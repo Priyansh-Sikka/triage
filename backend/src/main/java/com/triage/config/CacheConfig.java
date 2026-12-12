@@ -1,6 +1,6 @@
 package com.triage.config;
 
-import com.triage.ai.AnthropicAnalyzer;
+import com.triage.ai.LlmAnalyzer;
 import java.time.Duration;
 import org.springframework.boot.autoconfigure.cache.RedisCacheManagerBuilderCustomizer;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,7 +18,7 @@ public class CacheConfig {
     RedisCacheManagerBuilderCustomizer cacheCustomizer(
             @Value("${triage.cache.ttl}") Duration ttl) {
         return builder -> builder.withCacheConfiguration(
-                AnthropicAnalyzer.CACHE_NAME,
+                LlmAnalyzer.CACHE_NAME,
                 RedisCacheConfiguration.defaultCacheConfig()
                         .entryTtl(ttl)
                         .disableCachingNullValues()

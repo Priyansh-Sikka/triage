@@ -24,8 +24,8 @@ else
   warn "No backend/.env found. Copy backend/.env.example and add your key."
 fi
 
-if [[ -z "${ANTHROPIC_API_KEY:-}" ]]; then
-  warn "ANTHROPIC_API_KEY is not set."
+if [[ -z "${LLM_API_KEY:-}" ]]; then
+  warn "LLM_API_KEY is not set."
   warn "The app still runs: messages are stored, given a deadline and routed,"
   warn "but every one is parked at P3 'needs review' instead of being scored."
 fi

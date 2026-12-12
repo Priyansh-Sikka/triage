@@ -23,7 +23,7 @@ import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-class AnthropicAnalyzerTest {
+class LlmAnalyzerTest {
 
     @Mock
     private ChatClient.Builder builder;
@@ -38,21 +38,21 @@ class AnthropicAnalyzerTest {
     private ChatClient.CallResponseSpec callSpec;
 
     private CacheManager cacheManager;
-    private AnthropicAnalyzer analyzer;
+    private LlmAnalyzer analyzer;
 
     private final AiAnalysis modelAnswer =
             new AiAnalysis(9, Category.BUG_REPORT, "Checkout outage", "payments blocked");
 
     @BeforeEach
     void setUp() {
-        cacheManager = new ConcurrentMapCacheManager(AnthropicAnalyzer.CACHE_NAME);
+        cacheManager = new ConcurrentMapCacheManager(LlmAnalyzer.CACHE_NAME);
         when(builder.build()).thenReturn(chatClient);
         when(chatClient.prompt()).thenReturn(requestSpec);
         when(requestSpec.system(anyString())).thenReturn(requestSpec);
         when(requestSpec.user(anyString())).thenReturn(requestSpec);
         when(requestSpec.call()).thenReturn(callSpec);
         when(callSpec.entity(any(Class.class))).thenReturn(modelAnswer);
-        analyzer = new AnthropicAnalyzer(builder, cacheManager, "test-model");
+        analyzer = new LlmAnalyzer(builder, cacheManager, "test-model");
     }
 
     @Test
@@ -94,7 +94,7 @@ class AnthropicAnalyzerTest {
     void cacheKeyIncludesModel() {
         analyzer.analyze("Checkout is down");
 
-        AnthropicAnalyzer otherModel = new AnthropicAnalyzer(builder, cacheManager, "other-model");
+        LlmAnalyzer otherModel = new LlmAnalyzer(builder, cacheManager, "other-model");
         AnalysisResult result = otherModel.analyze("Checkout is down");
 
         assertThat(result.fromCache()).isFalse();
@@ -140,7 +140,7 @@ class AnthropicAnalyzerTest {
                 return java.util.List.of();
             }
         };
-        AnthropicAnalyzer noCache = new AnthropicAnalyzer(builder, empty, "test-model");
+        LlmAnalyzer noCache = new LlmAnalyzer(builder, empty, "test-model");
 
         assertThat(noCache.analyze("anything").fromCache()).isFalse();
     }

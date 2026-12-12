@@ -4,8 +4,8 @@
 this before. This is the long version. Follow it top to bottom and do not skip
 ahead — several steps need a value produced by an earlier one.
 
-Budget about 90 minutes the first time. Nothing here costs money except the
-Anthropic API, and that is a few cents for a demo.
+Budget about 90 minutes the first time. Nothing here costs money — every
+service used, the model included, has a free tier that needs no credit card.
 
 ---
 
@@ -61,7 +61,7 @@ away all of it:
 | Postgres | **Neon** | Free Postgres that does not expire. Render's own free database dies after 30 days. |
 | Redis | **Upstash** | Free Redis with no credit card. |
 | Email out | **Brevo** | Render blocks outbound port 25, so you cannot send mail yourself. Brevo relays it. |
-| The AI | **Anthropic** | The only part that costs money. |
+| The AI | **Google Gemini** | Free tier, no credit card. Swappable for any OpenAI-compatible provider. |
 
 You could pay one company to do all of it. The point of this exercise is that
 it costs nothing.
@@ -99,44 +99,38 @@ key, make a new one. Takes thirty seconds and it is the correct response.
 
 ---
 
-## Part 2 — The Anthropic API key
+## Part 2 — The model API key (free)
 
-This is the one thing with a bill attached, so it goes first.
+The app needs to call a language model. The default provider is **Google
+Gemini**, whose free tier needs no credit card.
 
 ### What an API key even is
 
-Your `claude.ai` subscription lets *you* talk to Claude in a browser. It does
-nothing for a program. For a program to talk to Claude it needs an **API key**:
-a long secret string starting `sk-ant-`. Every request carries the key, and
-Anthropic charges the key's owner per request.
+A chat subscription lets *you* talk to a model in a browser. It does nothing
+for a program. For a program to talk to a model it needs an **API key**: a long
+secret string sent with every request, which identifies and meters the caller.
 
-They are separate products with separate billing. Having Claude Pro does not
-give you API credit.
+They are separate products. Having a Gemini or Claude subscription does not
+give your code API access, and vice versa.
 
 ### Getting one
 
-1. Go to **<https://console.anthropic.com>** — note *console*, not claude.ai.
-   They look similar and are different sites.
-2. Sign in. Use the same email as your Claude account if you like; it does not
-   matter.
-3. If it asks you to create an Organization, say yes. Any name. It is just a
-   billing container for one person.
-4. Left sidebar → **Billing** (or Plans & Billing) → **Add credits**.
-   - Add the minimum, normally **$5**. This is prepaid, not a subscription.
-   - **You must do this first.** A brand-new account has $0 and every API call
-     fails with `credit balance is too low`. People lose an hour to this.
-5. Left sidebar → **API keys** → **Create key**.
-   - Name it `triage-local`.
-   - It shows you the key **exactly once.** Copy it now. If you lose it, you
-     cannot look it up — you delete it and make another.
+1. Go to **<https://aistudio.google.com/apikey>** and sign in with a Google
+   account.
+2. **Create API key**. Pick an existing Google Cloud project or let it make
+   one; either is fine.
+3. Copy the key. Unlike some providers, AI Studio lets you view it again later.
+
+No billing account, no credit card, no prepaid credit. Your current limits are
+shown at <https://aistudio.google.com/rate-limit> — check there rather than
+trusting a blog, because the numbers move.
 
 ### Where it goes
 
-Open `backend/.env` in your editor (it already exists, I created it) and fill
-the blank:
+Open `backend/.env` in your editor (it already exists) and fill the blank:
 
 ```
-ANTHROPIC_API_KEY=sk-ant-api03-xxxxxxxxxxxxxxxx
+LLM_API_KEY=AIza...
 ```
 
 Then `./scripts/dev.sh` again. Tickets stop saying "needs review" and start
@@ -146,15 +140,30 @@ getting real priorities.
 > refuses to commit it. It can never reach GitHub by accident. That is the
 > whole reason secrets live in `.env` files instead of in the code.
 
+### Using a different provider
+
+Nothing in the Java code names a provider. `LlmAnalyzer` talks to Spring AI's
+`ChatClient`, and the endpoint is configuration:
+
+| Provider | `LLM_BASE_URL` | `LLM_COMPLETIONS_PATH` |
+| --- | --- | --- |
+| Gemini (default) | `https://generativelanguage.googleapis.com/v1beta/openai` | `/chat/completions` |
+| Groq | `https://api.groq.com/openai/v1` | `/chat/completions` |
+| OpenAI | `https://api.openai.com` | `/v1/chat/completions` |
+
+Set `TRIAGE_MODEL` to a model that provider serves, and restart. That is the
+entire switch — no code change, and the test suite is unaffected because it
+stubs the model.
+
 ### What it will cost
 
-The model is `claude-haiku-4-5`, the cheap one. Each ticket is roughly 700
-tokens in and 150 out — a fraction of a cent. Identical text is cached in Redis
-for 24 hours, so re-running the same demo costs nothing at all. $5 will outlast
-your job search.
+Nothing, on Gemini's free tier, for anything demo-sized. The 24-hour Redis
+response cache means a repeated demo costs no calls at all: the second run of
+the same simulation is served entirely from cache, which the dashboard shows as
+a rising cache hit rate.
 
-Set a spend limit anyway: Billing → **Usage limits** → $5/month. Then a bug
-that calls the API in a loop stops at $5 instead of $500.
+If you later exceed the free tier, every provider in the table above takes a
+card and the switch is two environment variables.
 
 ---
 
@@ -226,8 +235,8 @@ is a thing worth being able to explain in an interview.
 
 ## Part 4 — Redis, on Upstash
 
-**What Redis is doing here:** it is the scratchpad. Three jobs — caching Claude's
-answers for 24 hours so repeats are free, rate-limiting so one noisy tenant
+**What Redis is doing here:** it is the scratchpad. Three jobs — caching the
+model's answers for 24 hours so repeats are free, rate-limiting so one noisy tenant
 cannot drain your credit, and remembering which agent got the last ticket for
 round-robin assignment.
 
@@ -312,7 +321,7 @@ to say.
 
    | Variable | Value |
    | --- | --- |
-   | `ANTHROPIC_API_KEY` | your `sk-ant-...` key |
+   | `LLM_API_KEY` | your `AIza...` key from AI Studio |
    | `DB_URL` | from `backend/.env.neon`, without the quotes |
    | `DB_USER` | from `backend/.env.neon` |
    | `DB_PASSWORD` | from `backend/.env.neon` |
@@ -458,7 +467,7 @@ open https://triage-xxxx.vercel.app
 If step 2 comes back with a priority of P1 or P2 and a reason written in
 English, every single box in the diagram is working: Vercel served the page,
 Render ran the code, Neon stored the row, Upstash cached the answer, and
-Anthropic did the thinking.
+Gemini did the thinking.
 
 Also open `$BASE/swagger-ui.html` — that is auto-generated API documentation
 for every endpoint, and it is a good thing to be able to point at.
@@ -495,7 +504,7 @@ Before you share it:
 | --- | --- |
 | Render build fails on `mvn` | Usually a Maven Central rate limit. Hit "Manual Deploy" again. |
 | `relation "ticket" does not exist` | Flyway could not run. Your `DB_URL` is wrong, or missing `?sslmode=require`. |
-| `credit balance is too low` | Part 2 step 4. Add credits. |
+| `API key not valid` / `429` | Wrong key, or you hit the free-tier rate limit. Check <https://aistudio.google.com/rate-limit>. |
 | Backend logs `Connection refused` to Redis | `REDIS_SSL` is not `true`, or the password is wrong. |
 | Dashboard loads but is empty, console says CORS | Part 7. `DASHBOARD_ORIGIN` is unset or has a trailing slash. |
 | Vercel build fails, "no package.json" | Root Directory is not set to `frontend`. |

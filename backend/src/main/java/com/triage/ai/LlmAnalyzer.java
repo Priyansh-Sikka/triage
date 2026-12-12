@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
  * so a hit can be reported back as {@code fromCache} and timed accurately.
  */
 @Service
-public class AnthropicAnalyzer implements Analyzer {
+public class LlmAnalyzer implements Analyzer {
 
     public static final String CACHE_NAME = "llm-analysis";
 
@@ -57,10 +57,10 @@ public class AnthropicAnalyzer implements Analyzer {
     private final CacheManager cacheManager;
     private final String model;
 
-    public AnthropicAnalyzer(
+    public LlmAnalyzer(
             ChatClient.Builder chatClientBuilder,
             CacheManager cacheManager,
-            @Value("${spring.ai.anthropic.chat.options.model}") String model) {
+            @Value("${spring.ai.openai.chat.options.model}") String model) {
         this.chatClient = chatClientBuilder.build();
         this.cacheManager = cacheManager;
         this.model = model;

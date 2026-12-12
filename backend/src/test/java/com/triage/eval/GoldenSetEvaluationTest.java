@@ -28,11 +28,11 @@ import org.springframework.boot.test.context.SpringBootTest;
  * hand with the priority a support lead would give it; the test reports how
  * close the pipeline gets.
  *
- * <p>It is skipped unless {@code ANTHROPIC_API_KEY} is set, which is why CI
+ * <p>It is skipped unless {@code LLM_API_KEY} is set, which is why CI
  * stays green without a paid key. Run it deliberately:
  *
  * <pre>
- *   ANTHROPIC_API_KEY=sk-ant-... mvn test -Dtest=GoldenSetEvaluationTest -Deval=true
+ *   LLM_API_KEY=AIza... mvn test -Dtest=GoldenSetEvaluationTest -Deval=true
  * </pre>
  *
  * <p>The thresholds are deliberately modest. Priority is a judgement call even
@@ -43,7 +43,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 // Gated at the class level, not inside the method: a @SpringBootTest builds the
 // whole context (database included) before any assumption in a test body runs,
 // so an in-body skip would still fail a machine without Postgres.
-@EnabledIfEnvironmentVariable(named = "ANTHROPIC_API_KEY", matches = ".+")
+@EnabledIfEnvironmentVariable(named = "LLM_API_KEY", matches = ".+")
 @EnabledIfSystemProperty(named = "eval", matches = "true")
 @SpringBootTest
 class GoldenSetEvaluationTest {
