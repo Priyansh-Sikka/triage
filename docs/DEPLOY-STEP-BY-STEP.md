@@ -435,7 +435,7 @@ MAIL_USER=<the login Brevo shows you>
 MAIL_PASSWORD=<the SMTP key — not your Brevo account password>
 MAIL_AUTH=true
 MAIL_TLS=true
-TRIAGE_ALERT_EMAIL=sikkapriyansh79@gmail.com
+TRIAGE_ALERT_EMAIL=you@example.com
 ```
 
 **Receiving (tickets in).** That is the IMAP poller reading your Gmail
